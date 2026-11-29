@@ -5,69 +5,459 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Температурний режим кінотеатру</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
         :root {
-            --bg-color: #f0f2f5;
-            --card-bg: #ffffff;
-            --text-color: #333333;
-            --accent-color: #007bff;
-            --border-color: #dddddd;
-            --success-color: #28a745;
+            /* Cinema Dark — основна тема за замовчуванням */
+            --bg-gradient: radial-gradient(circle at top right, #231118 0%, #0d0d12 55%, #08080b 100%);
+            --card-bg: rgba(24, 24, 32, 0.72);
+            --card-hover: rgba(32, 32, 44, 0.85);
+            --text-color: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-color: #f59e0b;       /* Теплий кінотеатральний золотий */
+            --accent-glow: rgba(245, 158, 11, 0.35);
+            --crimson-color: #e11d48;      /* Оксамитовий червоний */
+            --crimson-glow: rgba(225, 29, 72, 0.35);
+            --border-color: rgba(255, 255, 255, 0.09);
+            --btn-bg: rgba(255, 255, 255, 0.04);
+            --success-color: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.3);
+            --modal-bg: rgba(18, 18, 24, 0.92);
         }
 
-        .dark-mode {
-            --bg-color: #1a1a2e;
-            --card-bg: #16213e;
-            --text-color: #ffffff;
-            --accent-color: #4ecca3;
-            --border-color: #0f3460;
+        .light-mode {
+            /* Світла тема при перемиканні */
+            --bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            --card-bg: rgba(255, 255, 255, 0.88);
+            --card-hover: #ffffff;
+            --text-color: #111827;
+            --text-muted: #6b7280;
+            --accent-color: #d97706;
+            --accent-glow: rgba(217, 119, 6, 0.25);
+            --crimson-color: #e11d48;
+            --crimson-glow: rgba(225, 29, 72, 0.25);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --btn-bg: rgba(0, 0, 0, 0.04);
+            --success-color: #059669;
+            --success-glow: rgba(5, 150, 105, 0.2);
+            --modal-bg: rgba(255, 255, 255, 0.95);
         }
 
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 8px; background: var(--bg-color); color: var(--text-color); transition: background 0.3s, color 0.3s; -webkit-tap-highlight-color: transparent; }
-        h1, h2, h3 { text-align: center; text-transform: uppercase; letter-spacing: 1px; }
-        h1 { font-size: 20px; }
-        h2 { font-size: 18px; margin-top: 20px; }
-        
-        .top-panel { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: 0 auto 10px auto; padding: 0 5px; }
-        .top-buttons { display: flex; gap: 6px; align-items: center; }
-        
-        .hall-card { background: var(--card-bg); padding: 12px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border: 1px solid var(--border-color); }
-        .hall-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: bold; font-size: 16px; }
-        
-        .control-row { display: flex; flex-direction: column; gap: 8px; }
-        .control-group { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-        .control-label { font-size: 12px; opacity: 0.8; width: 85px; flex-shrink: 0; font-weight: 600; }
-        
-        .btn-group { display: flex; gap: 3px; flex: 1; justify-content: flex-end; overflow-x: auto; padding-bottom: 2px; }
-        .temp-btn { padding: 8px 0; min-width: 32px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); cursor: pointer; border-radius: 5px; font-weight: bold; font-size: 13px; text-align: center; flex: 1; }
-        .temp-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
-        
-        .ac-btn { padding: 6px 12px; border: none; background: var(--success-color); color: white; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 13px; }
-        .ac-btn.off { background: #6c757d; }
-        
-        .action-buttons { display: flex; gap: 8px; justify-content: center; max-width: 600px; margin: 15px auto; }
-        button.primary-btn { background: var(--accent-color); color: white; border: none; padding: 12px 15px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; box-shadow: 0 3px 6px rgba(0,123,255,0.3); flex: 1; text-align: center; }
-        
-        .theme-toggle, .login-btn { padding: 6px 10px; border: 1px solid var(--accent-color); background: transparent; color: var(--text-color); cursor: pointer; border-radius: 15px; font-weight: bold; font-size: 12px; }
-        
-        .disabled-group { opacity: 0.3; pointer-events: none; filter: grayscale(1); }
+        * {
+            box-sizing: border-box;
+        }
 
-        #history-section { max-width: 600px; margin: 0 auto; }
-        .history-item { background: var(--card-bg); border: 1px solid var(--border-color); padding: 10px; margin-bottom: 8px; border-radius: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-        .history-info { white-space: pre-line; flex: 1; word-break: break-word; }
-        .history-actions { display: flex; flex-direction: column; gap: 4px; }
-        .history-actions button { padding: 5px 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: 4px; cursor: pointer; font-size: 11px; }
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 14px 10px 30px;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-color);
+            transition: background 0.35s ease, color 0.35s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3 {
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 0;
+        }
+
+        h1 {
+            font-size: 19px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ffffff, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .light-mode h1 {
+            background: linear-gradient(90deg, #111827, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 16px;
+            text-align: center;
+            margin: 24px 0 12px;
+            color: var(--accent-color);
+        }
+
+        h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+            text-align: center;
+            color: var(--accent-color);
+        }
+
+        /* Верхня панель */
+        .top-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto 16px auto;
+            padding: 12px 14px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        #current-user-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        .top-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .theme-toggle, .login-btn {
+            padding: 7px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--btn-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .login-btn:hover, .theme-toggle:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        /* Картки залів */
+        .hall-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 14px;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-color);
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .hall-card:hover {
+            background: var(--card-hover);
+        }
+
+        .hall-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .control-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: opacity 0.25s ease, filter 0.25s ease;
+        }
+
+        .control-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            width: 88px;
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 4px;
+            flex: 1;
+            justify-content: flex-end;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        .temp-btn {
+            padding: 8px 0;
+            min-width: 32px;
+            border: 1px solid var(--border-color);
+            background: var(--btn-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            text-align: center;
+            flex: 1;
+            transition: all 0.2s ease;
+        }
+
+        .temp-btn:hover {
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        .temp-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0b0b0f;
+            font-weight: 700;
+            border-color: #fbbf24;
+            box-shadow: 0 0 12px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .ac-btn {
+            padding: 6px 14px;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 12px var(--success-glow);
+            transition: all 0.2s ease;
+        }
+
+        .ac-btn.off {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            border-color: var(--border-color);
+            box-shadow: none;
+        }
+
+        .disabled-group {
+            opacity: 0.28;
+            pointer-events: none;
+            filter: grayscale(1);
+        }
+
+        /* Головні кнопки дій */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        button.primary-btn {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 13px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 6px 18px var(--crimson-glow);
+            flex: 1;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        button.primary-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(225, 29, 72, 0.5);
+        }
+
+        button.secondary-btn {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        button.secondary-btn:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 14px var(--accent-glow);
+        }
+
+        /* Історія */
+        #history-section {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .history-item {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        }
+
+        .history-info {
+            white-space: pre-line;
+            flex: 1;
+            word-break: break-word;
+            line-height: 1.45;
+        }
+
+        .history-info strong {
+            color: var(--accent-color);
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .history-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .history-actions button {
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            background: var(--btn-bg);
+            color: var(--text-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .history-actions button:hover {
+            border-color: var(--accent-color);
+        }
 
         /* Модальні вікна */
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
-        .modal-content { background-color: var(--card-bg); color: var(--text-color); margin: 20% auto; padding: 15px; border: 1px solid var(--border-color); width: 85%; max-width: 350px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        .modal-textarea { width: 100%; height: 200px; padding: 8px; margin-bottom: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; font-size: 13px; box-sizing: border-box; background: var(--bg-color); color: var(--text-color); resize: vertical; }
-        .modal-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-        .modal-btn { padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 13px; }
-        .modal-btn.save { background: var(--success-color); color: white; }
-        .modal-btn.cancel { background: #6c757d; color: white; }
-        
-        .auth-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; text-align: left; }
-        .auth-input { width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color); box-sizing: border-box; font-size: 14px; }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .modal-content {
+            background-color: var(--modal-bg);
+            color: var(--text-color);
+            margin: 18% auto;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            width: 88%;
+            max-width: 360px;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-textarea {
+            width: 100%;
+            height: 210px;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            background: rgba(0, 0, 0, 0.25);
+            color: var(--text-color);
+            resize: vertical;
+        }
+
+        .light-mode .modal-textarea {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .modal-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: opacity 0.2s;
+        }
+
+        .modal-btn.save {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0b0b0f;
+        }
+
+        .modal-btn.cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .light-mode .modal-btn.cancel {
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.25);
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .light-mode .auth-input {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
     </style>
 </head>
 <body>
@@ -75,13 +465,13 @@
 <div id="app-wrapper">
     <div class="top-panel">
         <div>
-            <h1 style="margin: 0; text-align: left;">Температурний режим</h1>
-            <div id="current-user-label" style="font-size: 11px; opacity: 0.8; margin-top: 2px;">Режим: Працівник</div>
+            <h1 style="text-align: left;">Температурний режим</h1>
+            <div id="current-user-label">Режим: Працівник</div>
         </div>
         <div class="top-buttons">
             <button id="login-trigger-btn" class="login-btn" onclick="openLoginModal()">Вхід</button>
-            <button id="logout-btn" class="login-btn" style="display: none; border-color: #dc3545; color: #dc3545;" onclick="logoutAdmin()">Вийти</button>
-            <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            <button id="logout-btn" class="login-btn" style="display: none; border-color: #e11d48; color: #fb7185;" onclick="logoutAdmin()">Вийти</button>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Змінити тему">☀️</button>
         </div>
     </div>
 
@@ -89,7 +479,7 @@
 
     <div class="action-buttons">
         <button class="primary-btn" onclick="generateAndSaveReport()">Скопіювати</button>
-        <button class="primary-btn" style="background-color: #6c757d;" onclick="toggleHistoryView()">Історія</button>
+        <button class="primary-btn secondary-btn" onclick="toggleHistoryView()">Історія</button>
     </div>
 
     <div id="history-wrapper" style="display: none; max-width: 600px; margin: 0 auto;">
@@ -104,13 +494,13 @@
         <h3>Вхід для адміна</h3>
         
         <div class="auth-form">
-            <label style="font-size: 11px; opacity: 0.8;">Логін:</label>
+            <label style="font-size: 11px; color: var(--text-muted);">Логін:</label>
             <input type="text" id="admin-login-input" class="auth-input" placeholder="Логін...">
             
-            <label style="font-size: 11px; opacity: 0.8;">Пароль:</label>
+            <label style="font-size: 11px; color: var(--text-muted);">Пароль:</label>
             <input type="password" id="admin-password-input" class="auth-input" placeholder="Пароль...">
             
-            <div id="login-error" style="color: #dc3545; font-size: 12px; display: none;">Невірний логін або пароль!</div>
+            <div id="login-error" style="color: #fb7185; font-size: 12px; display: none;">Невірний логін або пароль!</div>
             
             <div class="modal-buttons">
                 <button class="modal-btn cancel" onclick="closeLoginModal()">Скасувати</button>
@@ -158,7 +548,7 @@
         container.innerHTML += `
             <div class="hall-card" id="hall-${i}">
                 <div class="hall-header">
-                    <span>Зал ${i}</span>
+                    <span>🎬 Зал ${i}</span>
                     <button type="button" class="ac-btn" onclick="toggleAC(this)">ВКЛ</button>
                 </div>
                 <div class="control-row">
@@ -175,9 +565,12 @@
         `;
     }
 
+    // Cinema Dark увімкнено за замовчуванням; світла тема вмикається лише якщо збережено 'light'
     const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-        document.body.classList.add('dark-mode');
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-mode');
+        document.querySelector('.theme-toggle').textContent = '🌙';
+    } else {
         document.querySelector('.theme-toggle').textContent = '☀️';
     }
 
@@ -262,10 +655,10 @@
     }
 
     function toggleTheme() {
-        const isDark = document.body.classList.toggle('dark-mode');
+        const isLight = document.body.classList.toggle('light-mode');
         const btn = document.querySelector('.theme-toggle');
-        btn.textContent = isDark ? '☀️' : '🌙';
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        btn.textContent = isLight ? '🌙' : '☀️';
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
     }
 
     function setButtonActive(group, value) {
@@ -355,7 +748,7 @@
         
         historySection.innerHTML = '';
         if (history.length === 0) {
-            historySection.innerHTML = '<div style="text-align: center; opacity: 0.6; padding: 10px;">Історія порожня</div>';
+            historySection.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 14px;">Історія порожня</div>';
             return;
         }
 
@@ -367,7 +760,7 @@
             if (isAdmin) {
                 actionsHtml += `
                     <button onclick="openEditModal(${item.id})">Ред.</button>
-                    <button onclick="deleteHistoryItem(${item.id})" style="color:red;">Видалити</button>
+                    <button onclick="deleteHistoryItem(${item.id})" style="color: #fb7185; border-color: rgba(225,29,72,0.4);">Видалити</button>
                 `;
             }
 
