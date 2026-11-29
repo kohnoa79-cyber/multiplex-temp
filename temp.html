@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Температурний режим кінотеатру</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --accent-color: #007bff;
+            --border-color: #dddddd;
+            --success-color: #28a745;
+        }
+
+        .dark-mode {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --text-color: #ffffff;
+            --accent-color: #4ecca3;
+            --border-color: #0f3460;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 8px; background: var(--bg-color); color: var(--text-color); transition: background 0.3s, color 0.3s; -webkit-tap-highlight-color: transparent; }
+        h1, h2, h3 { text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+        h1 { font-size: 20px; }
+        h2 { font-size: 18px; margin-top: 20px; }
+        
+        .top-panel { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: 0 auto 10px auto; padding: 0 5px; }
+        .top-buttons { display: flex; gap: 6px; align-items: center; }
+        
+        .hall-card { background: var(--card-bg); padding: 12px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border: 1px solid var(--border-color); }
+        .hall-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: bold; font-size: 16px; }
+        
+        .control-row { display: flex; flex-direction: column; gap: 8px; }
+        .control-group { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+        .control-label { font-size: 12px; opacity: 0.8; width: 85px; flex-shrink: 0; font-weight: 600; }
+        
+        .btn-group { display: flex; gap: 3px; flex: 1; justify-content: flex-end; overflow-x: auto; padding-bottom: 2px; }
+        .temp-btn { padding: 8px 0; min-width: 32px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); cursor: pointer; border-radius: 5px; font-weight: bold; font-size: 13px; text-align: center; flex: 1; }
+        .temp-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+        
+        .ac-btn { padding: 6px 12px; border: none; background: var(--success-color); color: white; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .ac-btn.off { background: #6c757d; }
+        
+        .action-buttons { display: flex; gap: 8px; justify-content: center; max-width: 600px; margin: 15px auto; }
+        button.primary-btn { background: var(--accent-color); color: white; border: none; padding: 12px 15px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; box-shadow: 0 3px 6px rgba(0,123,255,0.3); flex: 1; text-align: center; }
+        
+        .theme-toggle, .login-btn { padding: 6px 10px; border: 1px solid var(--accent-color); background: transparent; color: var(--text-color); cursor: pointer; border-radius: 15px; font-weight: bold; font-size: 12px; }
+        
+        .disabled-group { opacity: 0.3; pointer-events: none; filter: grayscale(1); }
+
+        #history-section { max-width: 600px; margin: 0 auto; }
+        .history-item { background: var(--card-bg); border: 1px solid var(--border-color); padding: 10px; margin-bottom: 8px; border-radius: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .history-info { white-space: pre-line; flex: 1; word-break: break-word; }
+        .history-actions { display: flex; flex-direction: column; gap: 4px; }
+        .history-actions button { padding: 5px 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: 4px; cursor: pointer; font-size: 11px; }
+
+        /* Модальні вікна */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: var(--card-bg); color: var(--text-color); margin: 20% auto; padding: 15px; border: 1px solid var(--border-color); width: 85%; max-width: 350px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .modal-textarea { width: 100%; height: 200px; padding: 8px; margin-bottom: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; font-size: 13px; box-sizing: border-box; background: var(--bg-color); color: var(--text-color); resize: vertical; }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+        .modal-btn { padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .modal-btn.save { background: var(--success-color); color: white; }
+        .modal-btn.cancel { background: #6c757d; color: white; }
+        
+        .auth-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; text-align: left; }
+        .auth-input { width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color); box-sizing: border-box; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div id="app-wrapper">
+    <div class="top-panel">
+        <div>
+            <h1 style="margin: 0; text-align: left;">Температурний режим</h1>
+            <div id="current-user-label" style="font-size: 11px; opacity: 0.8; margin-top: 2px;">Режим: Працівник</div>
+        </div>
+        <div class="top-buttons">
+            <button id="login-trigger-btn" class="login-btn" onclick="openLoginModal()">Вхід</button>
+            <button id="logout-btn" class="login-btn" style="display: none; border-color: #dc3545; color: #dc3545;" onclick="logoutAdmin()">Вийти</button>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+        </div>
+    </div>
+
+    <div id="halls-container" style="max-width: 600px; margin: 0 auto;"></div>
+
+    <div class="action-buttons">
+        <button class="primary-btn" onclick="generateAndSaveReport()">Скопіювати</button>
+        <button class="primary-btn" style="background-color: #6c757d;" onclick="toggleHistoryView()">Історія</button>
+    </div>
+
+    <div id="history-wrapper" style="display: none; max-width: 600px; margin: 0 auto;">
+        <h2>Журнал замірів</h2>
+        <div id="history-section"></div>
+    </div>
+</div>
+
+<!-- Модальне вікно входу для Адміністратора -->
+<div id="login-modal" class="modal">
+    <div class="modal-content">
+        <h3>Вхід для адміна</h3>
+        
+        <div class="auth-form">
+            <label style="font-size: 11px; opacity: 0.8;">Логін:</label>
+            <input type="text" id="admin-login-input" class="auth-input" placeholder="Логін...">
+            
+            <label style="font-size: 11px; opacity: 0.8;">Пароль:</label>
+            <input type="password" id="admin-password-input" class="auth-input" placeholder="Пароль...">
+            
+            <div id="login-error" style="color: #dc3545; font-size: 12px; display: none;">Невірний логін або пароль!</div>
+            
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeLoginModal()">Скасувати</button>
+                <button class="modal-btn save" onclick="verifyAdminCredentials()">Увійти</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальне вікно редагування історії -->
+<div id="edit-modal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+        <h3>Редагування запису</h3>
+        <textarea id="edit-textarea" class="modal-textarea"></textarea>
+        <div class="modal-buttons">
+            <button class="modal-btn cancel" onclick="closeEditModal()">Скасувати</button>
+            <button class="modal-btn save" onclick="saveEditedItem()">Зберегти</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const hallsCount = 14;
+    const container = document.getElementById('halls-container');
+    let currentEditId = null;
+
+    const adminCredentials = {
+        login: "admin",
+        password: "1107"
+    };
+    
+    let isAdmin = localStorage.getItem('is_admin') === 'true';
+
+    for (let i = 1; i <= hallsCount; i++) {
+        let actualButtons = '';
+        for (let t = 19; t <= 25; t++) {
+            actualButtons += `<button type="button" class="temp-btn" onclick="selectTemp(this, 'act')">${t}</button>`;
+        }
+
+        let acButtons = '';
+        for (let t = 17; t <= 24; t++) {
+            acButtons += `<button type="button" class="temp-btn" onclick="selectTemp(this, 'ac')">${t}</button>`;
+        }
+
+        container.innerHTML += `
+            <div class="hall-card" id="hall-${i}">
+                <div class="hall-header">
+                    <span>Зал ${i}</span>
+                    <button type="button" class="ac-btn" onclick="toggleAC(this)">ВКЛ</button>
+                </div>
+                <div class="control-row">
+                    <div class="control-group">
+                        <span class="control-label">Факт (°C):</span>
+                        <div class="btn-group data-act" data-hall="${i}">${actualButtons}</div>
+                    </div>
+                    <div class="control-group ac-controls">
+                        <span class="control-label">Кондиц. (°C):</span>
+                        <div class="btn-group data-ac" data-hall="${i}">${acButtons}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.querySelector('.theme-toggle').textContent = '☀️';
+    }
+
+    updateUIState();
+
+    document.querySelectorAll('.hall-card').forEach((card, index) => {
+        const hallNum = index + 1;
+        
+        const savedAct = localStorage.getItem(`hall_${hallNum}_act`) || "22";
+        setButtonActive(card.querySelector('.data-act'), savedAct);
+
+        const savedAcOn = localStorage.getItem(`hall_${hallNum}_ac_on`);
+        const acBtn = card.querySelector('.ac-btn');
+        const acControls = card.querySelector('.ac-controls');
+        
+        if (savedAcOn === "false") {
+            acBtn.textContent = 'ВИКЛ';
+            acBtn.classList.add('off');
+            acControls.classList.add('disabled-group');
+        } else {
+            acBtn.textContent = 'ВКЛ';
+            acBtn.classList.remove('off');
+            acControls.classList.remove('disabled-group');
+        }
+
+        const savedAcTemp = localStorage.getItem(`hall_${hallNum}_ac`) || "21";
+        setButtonActive(card.querySelector('.data-ac'), savedAcTemp);
+    });
+
+    loadHistory();
+
+    function updateUIState() {
+        const userLabel = document.getElementById('current-user-label');
+        const loginBtn = document.getElementById('login-trigger-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        if (isAdmin) {
+            userLabel.textContent = "Режим: Адмін (admin)";
+            loginBtn.style.display = 'none';
+            logoutBtn.style.display = 'inline-block';
+        } else {
+            userLabel.textContent = "Режим: Працівник";
+            loginBtn.style.display = 'inline-block';
+            logoutBtn.style.display = 'none';
+        }
+        displayHistory();
+    }
+
+    function openLoginModal() {
+        document.getElementById('login-modal').style.display = 'block';
+        document.getElementById('admin-login-input').value = '';
+        document.getElementById('admin-password-input').value = '';
+        document.getElementById('login-error').style.display = 'none';
+        document.getElementById('admin-login-input').focus();
+    }
+
+    function closeLoginModal() {
+        document.getElementById('login-modal').style.display = 'none';
+    }
+
+    function verifyAdminCredentials() {
+        const loginInput = document.getElementById('admin-login-input').value.trim();
+        const passwordInput = document.getElementById('admin-password-input').value.trim();
+        const errorDiv = document.getElementById('login-error');
+
+        if (loginInput === adminCredentials.login && passwordInput === adminCredentials.password) {
+            isAdmin = true;
+            localStorage.setItem('is_admin', 'true');
+            updateUIState();
+            closeLoginModal();
+            alert('Успішний вхід як Адміністратор!');
+        } else {
+            errorDiv.style.display = 'block';
+        }
+    }
+
+    function logoutAdmin() {
+        isAdmin = false;
+        localStorage.removeItem('is_admin');
+        updateUIState();
+        alert('Ви вийшли з прав адміністратора.');
+    }
+
+    function toggleTheme() {
+        const isDark = document.body.classList.toggle('dark-mode');
+        const btn = document.querySelector('.theme-toggle');
+        btn.textContent = isDark ? '☀️' : '🌙';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    function setButtonActive(group, value) {
+        group.querySelectorAll('.temp-btn').forEach(b => {
+            if (b.textContent === value) {
+                b.classList.add('active');
+            } else {
+                b.classList.remove('active');
+            }
+        });
+        group.dataset.selected = value;
+    }
+
+    function selectTemp(btn, type) {
+        const group = btn.parentElement;
+        group.querySelectorAll('.temp-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const value = btn.textContent;
+        group.dataset.selected = value;
+        
+        const hallNum = group.dataset.hall;
+        localStorage.setItem(`hall_${hallNum}_${type}`, value);
+    }
+
+    function toggleAC(btn) {
+        const card = btn.closest('.hall-card');
+        const acControls = card.querySelector('.ac-controls');
+        const hallNum = card.querySelector('.data-act').dataset.hall;
+        const isON = btn.textContent === 'ВКЛ';
+        
+        if (isON) {
+            btn.textContent = 'ВИКЛ';
+            btn.classList.add('off');
+            acControls.classList.add('disabled-group');
+            localStorage.setItem(`hall_${hallNum}_ac_on`, "false");
+        } else {
+            btn.textContent = 'ВКЛ';
+            btn.classList.remove('off');
+            acControls.classList.remove('disabled-group');
+            localStorage.setItem(`hall_${hallNum}_ac_on`, "true");
+        }
+    }
+
+    function compileReportText() {
+        let report = "Температура залів:\n";
+        document.querySelectorAll('.hall-card').forEach((card, index) => {
+            const hallNum = index + 1;
+            const fact = card.querySelector('.data-act').dataset.selected || "22";
+            const isACOn = card.querySelector('.ac-btn').textContent === 'ВКЛ';
+            const acTemp = card.querySelector('.data-ac').dataset.selected || "21";
+            
+            report += `${hallNum}: ${fact}°C`;
+            if (isACOn) {
+                report += ` (увімк., ${acTemp}°C)`;
+            }
+            report += '\n';
+        });
+        return report;
+    }
+
+    function generateAndSaveReport() {
+        const report = compileReportText();
+        navigator.clipboard.writeText(report).then(() => {
+            alert('Звіт скопійовано та збережено в історію!');
+        }).catch(err => {
+            console.error('Помилка копіювання: ', err);
+        });
+        
+        const now = new Date();
+        const timestamp = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        const history = JSON.parse(localStorage.getItem('temp_history') || '[]');
+        const newEntry = { id: Date.now(), timestamp, data: report };
+        history.unshift(newEntry);
+        
+        localStorage.setItem('temp_history', JSON.stringify(history));
+        displayHistory();
+    }
+
+    function loadHistory() {
+        displayHistory();
+    }
+
+    function displayHistory() {
+        const historySection = document.getElementById('history-section');
+        const history = JSON.parse(localStorage.getItem('temp_history') || '[]');
+        
+        historySection.innerHTML = '';
+        if (history.length === 0) {
+            historySection.innerHTML = '<div style="text-align: center; opacity: 0.6; padding: 10px;">Історія порожня</div>';
+            return;
+        }
+
+        history.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            
+            let actionsHtml = `<button onclick="copyHistoryItem(this)">Скопіювати</button>`;
+            if (isAdmin) {
+                actionsHtml += `
+                    <button onclick="openEditModal(${item.id})">Ред.</button>
+                    <button onclick="deleteHistoryItem(${item.id})" style="color:red;">Видалити</button>
+                `;
+            }
+
+            div.innerHTML = `
+                <div class="history-info"><strong>${item.timestamp}</strong>\n${item.data}</div>
+                <div class="history-actions">
+                    ${actionsHtml}
+                </div>
+            `;
+            div.dataset.data = item.data;
+            historySection.appendChild(div);
+        });
+    }
+
+    function copyHistoryItem(btn) {
+        const itemDiv = btn.closest('.history-item');
+        const textToCopy = itemDiv.dataset.data;
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            alert('Запис з історії скопійовано!');
+        }).catch(err => {
+            console.error('Помилка копіювання: ', err);
+        });
+    }
+
+    function deleteHistoryItem(id) {
+        if (!isAdmin) return;
+        let history = JSON.parse(localStorage.getItem('temp_history') || '[]');
+        history = history.filter(item => item.id !== id);
+        localStorage.setItem('temp_history', JSON.stringify(history));
+        displayHistory();
+    }
+
+    function openEditModal(id) {
+        if (!isAdmin) return;
+        const history = JSON.parse(localStorage.getItem('temp_history') || '[]');
+        const item = history.find(i => i.id === id);
+        if (!item) return;
+
+        currentEditId = id;
+        document.getElementById('edit-textarea').value = item.data;
+        document.getElementById('edit-modal').style.display = 'block';
+    }
+
+    function closeEditModal() {
+        document.getElementById('edit-modal').style.display = 'none';
+        currentEditId = null;
+    }
+
+    function saveEditedItem() {
+        if (!currentEditId || !isAdmin) return;
+
+        const updatedText = document.getElementById('edit-textarea').value;
+        let history = JSON.parse(localStorage.getItem('temp_history') || '[]');
+        const item = history.find(i => i.id === currentEditId);
+        
+        if (item) {
+            item.data = updatedText;
+            localStorage.setItem('temp_history', JSON.stringify(history));
+            displayHistory();
+            alert('Запис успішно оновлено!');
+        }
+        
+        closeEditModal();
+    }
+
+    function toggleHistoryView() {
+        const wrapper = document.getElementById('history-wrapper');
+        const isHidden = wrapper.style.display === 'none';
+        wrapper.style.display = isHidden ? 'block' : 'none';
+    }
+</script>
+
+</body>
+</html>
